@@ -1,5 +1,5 @@
-<p align="center"><img src="docs/assets/banner.png" alt="rcatt: A simple and fast cat command written in Rust" width="880"></p>
-<p align="center"><strong>A simple and fast cat command written in Rust</strong></p>
+<p align="center"><img src="docs/assets/banner.png" alt="rcatt: A tiny Rust program that copies standard input to standard output" width="880"></p>
+<p align="center"><strong>A tiny Rust program that copies standard input to standard output</strong></p>
 <p align="center"><a href="https://github.com/conao3/rust-rcatt/stargazers"><img src="https://img.shields.io/github/stars/conao3/rust-rcatt?style=flat" alt="GitHub stars"></a></p>
 <p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#performance">Performance</a> | <a href="#license">License</a></p>
 <h1>rcatt</h1>
