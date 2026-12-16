@@ -4,11 +4,9 @@
 <p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#performance">Performance</a> | <a href="#license">License</a></p>
 <h1>rcatt</h1>
 
-A simple, high-performance `cat` command implementation in Rust.
-
-## Overview
-
-rcatt is a minimal implementation of the Unix `cat` utility, designed to efficiently copy standard input to standard output. It leverages Rust's `io::copy` with locked stdin/stdout handles for maximum throughput.
+rcatt is a small, dependency-free utility for copying bytes to standard output.
+It uses Rust's `io::copy` with locked standard streams. It does not decode or
+modify the input.
 
 ## Installation
 
@@ -16,45 +14,61 @@ rcatt is a minimal implementation of the Unix `cat` utility, designed to efficie
 cargo install --path .
 ```
 
-Or build from source:
-
-```sh
-cargo build --release
-```
+Or build from source with `cargo build --release`.
 
 ## Usage
 
 ```sh
-# Pipe content through rcatt
-echo "Hello, World" | rcatt
-
-# Copy file contents to stdout
+# With no arguments, copy standard input
+printf 'Hello, World\n' | rcatt
 rcatt < input.txt
+
+# Join files, with standard input inserted where '-' appears
+printf 'middle\n' | rcatt first.txt - last.txt
+
+# Copy a file whose name begins with a dash
+rcatt -- -notes.txt
+
+rcatt --help
+rcatt --version
 ```
+
+File operands are copied in order, without separators. A literal `-` reads
+standard input; use `./-` for a file named `-`. Repeated `-` operands read
+from the same stream without rewinding it.
+
+The command reports invalid options on standard error and exits with status
+2. It stops at the first I/O error and exits with status 1; bytes already
+copied are not undone. A closed output pipe exits quietly with status 0, so
+`rcatt` can be used upstream of commands that stop reading early.
 
 ## Performance
 
-Benchmarks measured using `pv` on the output stream:
+These historical measurements, taken with `pv` on one system, are an
+example rather than a performance guarantee:
 
 | Implementation | Throughput |
 |----------------|------------|
-| Theoretical max (`yes \| pv`) | 5.14 GiB/s |
-| **rcatt** | 4.52 GiB/s |
+| Baseline pipeline (`yes \| pv`) | 5.14 GiB/s |
+| rcatt | 4.52 GiB/s |
 | GNU cat 9.1 | 2.78 GiB/s |
 
-rcatt achieves approximately 88% of the theoretical maximum throughput, outperforming GNU cat by over 60%.
-
-### Reproducing Benchmarks
+To measure on your system, run each command briefly and interrupt it with
+Ctrl-C:
 
 ```sh
-# Theoretical maximum
+cargo build --release
 yes | pv -F '  %a' > /dev/null
-
-# rcatt
-yes | cargo run --release | pv -F '  %a' > /dev/null
-
-# GNU cat (baseline)
+yes | target/release/rcatt | pv -F '  %a' > /dev/null
 yes | cat | pv -F '  %a' > /dev/null
+```
+
+## Development
+
+```sh
+cargo test --locked --offline --all-targets
+cargo fmt --all --check
+cargo clippy --locked --offline --all-targets -- -D warnings
 ```
 
 ## License
