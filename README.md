@@ -11,7 +11,7 @@ modify the input.
 ## Installation
 
 ```sh
-cargo install --path .
+cargo install rcatt
 ```
 
 Or build from source with `cargo build --release`.
@@ -70,6 +70,18 @@ cargo test --locked --offline --all-targets
 cargo fmt --all --check
 cargo clippy --locked --offline --all-targets -- -D warnings
 ```
+
+## Release
+
+Register `conao3/rust-rcatt` and `release.yml` as a trusted publisher on crates.io without an environment.
+From the repository root, run:
+
+```sh
+gh workflow run release.yml --ref master -f version_bump=patch
+```
+
+Choose `patch`, `minor`, or `major`. The workflow verifies the package, pushes the
+version commit and tag together, publishes to crates.io via OIDC, and creates a GitHub Release.
 
 ## License
 
